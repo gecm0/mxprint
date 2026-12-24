@@ -111,7 +111,8 @@ bun run check    # protocol bytes vs. the original app, and matching texts in bo
 bun run build    # static site in dist/
 ```
 
-CI (`.github/workflows/ci.yml`) runs the web check and build and the Go tests on every push and PR.
+On pushes to `main` and PRs, CI checks only the part that changed: the web app (`ci.yml`) or the CLI
+(`ci-cli.yml`).
 Nothing is published until you push a tag:
 
 | Tag | Publishes |

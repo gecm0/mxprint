@@ -1,10 +1,13 @@
-# Checks every push and PR. Publishing happens only on tags (release-web.yml, release-cli.yml).
-name: CI
+# Checks the web app. The CLI has its own workflow (ci-cli.yml), so each runs only when its part changes.
+# Publishing happens only on tags (release-web.yml, release-cli.yml).
+name: CI web
 
 on:
   push:
     branches: [main]
+    paths-ignore: ["cli/**", "docs/**", "skills/**", "**.md", ".github/workflows/*-cli.yml"]
   pull_request:
+    paths-ignore: ["cli/**", "docs/**", "skills/**", "**.md", ".github/workflows/*-cli.yml"]
 
 permissions:
   contents: read
@@ -19,19 +22,3 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run build
-
-  cli:
-    # macOS: the Bluetooth backend needs cgo, so this also proves the Mac build compiles.
-    runs-on: macos-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: cli
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: cli/go.mod
-          cache-dependency-path: cli/go.sum
-      - run: go vet ./...
-      - run: go test ./...
