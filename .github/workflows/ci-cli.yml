@@ -1,0 +1,29 @@
+# Checks the Go CLI, only when something in cli/ changes.
+name: CI CLI
+
+on:
+  push:
+    branches: [main]
+    paths: ["cli/**"]
+  pull_request:
+    paths: ["cli/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    # macOS: the Bluetooth backend needs cgo, so this also proves the Mac build compiles.
+    runs-on: macos-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.sum
+      - run: go vet ./...
+      - run: go test ./...
