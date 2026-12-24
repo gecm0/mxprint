@@ -16,7 +16,7 @@ the Fun Print phone app. No ads, no account, no cloud.
 Pick or paste an image, or type text. See it on the paper, adjust size, rotation and
 darkness, and print over Web Bluetooth. Nothing to install.
 
-Chrome or Edge on desktop or Android.
+Chrome or Edge on desktop or Android. In English and Spanish.
 
 </td>
 <td width="50%" valign="top">
@@ -42,7 +42,7 @@ One binary for macOS, Linux and Windows. Handy for scripts and AI agents.
 ## Quick start
 
 **Web**: open [mxprint.gecm.dev](https://mxprint.gecm.dev), turn the printer on,
-click **Conectar impresora** and pick `MX10`. No pairing in system settings is needed.
+click **Connect printer** and pick `MX10`. No pairing in system settings is needed.
 
 **CLI** (macOS, Apple Silicon):
 
@@ -89,7 +89,8 @@ face and driven by phone apps like Fun Print. Most of them share the "51 78" pro
 | 🤞 Should work, same protocol in the original app | `MX05`–`MX13`, `GT01`, `GT02`, `PD01`, `MINI PRINTER` |
 | ❌ Different protocol | `MXW01` and other `22 21` models, `YINTIBAO`, `PAPERGO` |
 
-The web app lists every nearby device under **Otra impresora**. The CLI takes `-name GT01`.
+The web app lists every nearby device under **Connect printer** (or **Other**, once you
+have connected one). The CLI takes `-name GT01`.
 Tried another model? Open an issue and say how it went.
 
 ## Printer notes
@@ -106,7 +107,7 @@ Tried another model? Open an issue and say how it went.
 ```sh
 bun install
 bun run dev      # http://localhost:5173 (Web Bluetooth needs localhost or HTTPS)
-bun run check    # protocol bytes vs. literal hex from the original app
+bun run check    # protocol bytes vs. the original app, and matching texts in both languages
 bun run build    # static site in dist/
 ```
 

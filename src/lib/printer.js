@@ -9,6 +9,9 @@ const SERVICES = [
   '49535343-fe7d-4ae5-8fa9-9fafd205e455',
 ]
 
+// The key names a text in i18n.js, so the app can show the error in the current language.
+const fail = (key) => Object.assign(new Error(key), { key })
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 export const isSupported = () => 'bluetooth' in navigator
@@ -46,7 +49,7 @@ async function setup(device, server, log, isConnected) {
   let writer, notifier
   const services = await server.getPrimaryServices().catch(() => [])
   if (!services.length) {
-    throw new Error('Servicio Bluetooth desconocido. Mira el UUID en chrome://bluetooth-internals y añádelo a SERVICES en printer.js')
+    throw fail('unknownService')
   }
   for (const service of services) {
     for (const c of await service.getCharacteristics()) {
@@ -56,8 +59,8 @@ async function setup(device, server, log, isConnected) {
     }
     if (writer && notifier) break
   }
-  if (!writer || !notifier) throw new Error('No encuentro las características de escritura/notificación')
-  log(`Conectado a ${device.name}. Escritura ${writer.uuid}, avisos ${notifier.uuid}`)
+  if (!writer || !notifier) throw fail('noCharacteristics')
+  log((t) => t.connectedTo(device.name, writer.uuid, notifier.uuid))
 
   let paused = false
   let queue = Promise.resolve()
@@ -76,7 +79,7 @@ async function setup(device, server, log, isConnected) {
   // The 40-byte signature can exceed a 20-byte BLE write, so it goes out in pieces.
   const writeSign = (sign) => {
     for (let i = 0; i < sign.length; i += 20) write(sign.slice(i, i + 20))
-    log('Firma enviada a la impresora')
+    log((t) => t.signatureSent)
   }
 
   notifier.oncharacteristicvaluechanged = async (e) => {
@@ -89,7 +92,7 @@ async function setup(device, server, log, isConnected) {
       const sign = await signResponse([...bytes.slice(6, 16)])
       if (sending) pendingSign = sign
       else writeSign(sign)
-    } else log(`← ${h}`)
+    } else log(() => `← ${h}`)
   }
   await notifier.startNotifications()
   await write(Uint8Array.from(cmd.status()))
@@ -104,7 +107,7 @@ async function setup(device, server, log, isConnected) {
       try {
         for (let i = 0; i < job.length; i += chunkSize) {
           while (paused && isConnected()) await sleep(20)
-          if (!isConnected()) throw new Error('La impresora se ha desconectado')
+          if (!isConnected()) throw fail('connectionLost')
           await write(job.slice(i, i + chunkSize))
           await sleep(delayMs)
           onProgress?.(Math.min(1, (i + chunkSize) / job.length))

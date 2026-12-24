@@ -2,6 +2,7 @@
 // Compares our packets with literal hex strings copied from the original app.
 import { createHmac } from "node:crypto";
 import { cmd, hex, signResponse, buildJob, WIDTH } from "./protocol.js";
+import { texts, initialLang } from "./i18n.js";
 
 const eq = (got, want, name) => {
   if (hex(got) !== want.toUpperCase()) throw new Error(`${name}: got ${hex(got)} want ${want}`);
@@ -37,3 +38,30 @@ console.log("ok");
 const job2 = hex(buildJob(new Uint8Array(WIDTH), 1, { density: 180 }))
 if (!job2.startsWith("5178F2000200" + "01B4")) throw new Error("density first")
 console.log("ok density");
+
+// Both languages must have the same texts: same keys, same kind (string or function), none empty.
+const shape = (lang) =>
+  Object.entries(texts[lang])
+    .map(([key, text]) => {
+      if (!text) throw new Error(`empty text: ${lang}.${key}`)
+      return `${key}: ${typeof text}/${typeof text === "function" ? text.length : ""}`
+    })
+    .sort()
+const only = (a, b) => shape(a).filter((entry) => !shape(b).includes(entry))
+const mismatch = [...only("es", "en"), ...only("en", "es")]
+if (mismatch.length) throw new Error(`texts differ between languages: ${mismatch.join(", ")}`)
+
+for (const [saved, browser, want] of [
+  [null, "es", "es"],
+  [null, "es-MX", "es"],
+  [null, "en-US", "en"],
+  [null, "pt-BR", "en"],
+  [null, undefined, "en"],
+  ["en", "es-ES", "en"],
+  ["es", "en-US", "es"],
+  ["fr", "es-ES", "es"],
+]) {
+  const got = initialLang(saved, browser)
+  if (got !== want) throw new Error(`initialLang(${saved}, ${browser}): got ${got} want ${want}`)
+}
+console.log("ok texts")
